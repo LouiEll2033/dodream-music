@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두드림 뮤직</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--panel:#12224a;--line:#24396e;--ink:#eef3ff;--sub:#9fb0d8;--cyan:#2ad4e6;--hot:#ffb15c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;padding-bottom:150px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(135deg,#0f2a6b,#0b1630);padding:22px 0 18px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(26px,5vw,40px);font-weight:900;letter-spacing:-.03em}
+h1 b{color:var(--cyan)}
+.lead{margin:4px 0 14px;color:var(--sub);font-size:15px}
+.src{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.src button{background:var(--panel);border:1px solid var(--line);padding:0 14px}
+.src button.on{background:var(--cyan);color:#062033;border-color:var(--cyan);font-weight:700}
+.keybox{display:none;margin-top:10px;gap:8px;flex-wrap:wrap}
+.keybox.show{display:flex}
+.keybox input{flex:1 1 220px;background:#0a1430;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+.keybox button{background:var(--hot);color:#2a1500;font-weight:700;padding:0 16px}
+.keybox small{flex-basis:100%;color:var(--sub)}
+.keybox a{color:var(--cyan)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>두드림 <b>뮤직</b></h1>
+    <p class="lead">광고 없이 장르로 찾아 듣고, 내 플레이리스트에 모아 두는 음악 플레이어</p>
+    <div class="src" role="group" aria-label="음원 출처">
+      <button id="srcAudius" class="on">Audius (키 없이 바로)</button>
+      <button id="srcJamendo">Jamendo (무료 키 필요)</button>
+    </div>
+    <div class="keybox" id="keybox">
+      <input id="keyIn" placeholder="Jamendo Client ID 붙여넣기" autocomplete="off">
+      <button id="keySave">저장</button>
+      <small>developer.jamendo.com 에서 무료 가입 후 앱을 만들면 Client ID를 받을 수 있습니다. (<a href="https://devportal.jamendo.com/" target="_blank" rel="noopener">개발자 포털 열기</a>)</small>
+    </div>
+  </div>
+</header>
+
+<style>
+.search{display:flex;gap:8px;margin:18px 0 12px}
+.search input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.search button{background:var(--cyan);color:#062033;font-weight:700;padding:0 20px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chips button{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:40px}
+.chips button.on{background:var(--hot);color:#2a1500;border-color:var(--hot);font-weight:700}
+.tabs{display:flex;gap:6px;margin:20px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border-radius:10px 10px 0 0;padding:0 16px;color:var(--sub)}
+.tabs button.on{color:var(--ink);background:var(--panel);font-weight:700}
+</style>
+<main class="wrap">
+  <form class="search" id="form">
+    <input id="q" type="search" placeholder="곡명·아티스트·분위기 검색 (예: piano, rain)" aria-label="검색어">
+    <button type="submit">검색</button>
+  </form>
+  <div class="chips" id="chips" aria-label="장르"></div>
+
+  <div class="tabs" role="tablist">
+    <button id="tabRes" class="on" role="tab">검색 결과</button>
+    <button id="tabPl" role="tab">내 플레이리스트</button>
+  </div>
+
+<style>
+.plbar{display:none;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.plbar.show{display:flex}
+.plbar select{flex:1 1 160px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:44px}
+.plbar button{background:var(--panel);border:1px solid var(--line);padding:0 14px}
+.msg{color:var(--sub);padding:24px 4px;text-align:center}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:12px}
+.row:hover{background:var(--panel)}
+.row.now{background:#16306a;outline:1px solid var(--cyan)}
+.art{width:56px;height:56px;border-radius:8px;background:#1b2f60 center/cover;display:grid;place-items:center;color:var(--sub);font-size:22px}
+.t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;gap:6px}
+.acts button{background:var(--panel);border:1px solid var(--line);width:44px;padding:0;font-size:18px}
+.acts .play{background:var(--cyan);color:#062033;border-color:var(--cyan)}
+.more{display:block;margin:12px auto;background:var(--panel);border:1px solid var(--line);padding:0 22px}
+</style>
+  <div class="plbar" id="plbar">
+    <select id="plSel" aria-label="플레이리스트 선택"></select>
+    <button id="plNew">＋ 새 목록</button>
+    <button id="plPlay">▶ 전체 재생</button>
+    <button id="plDel">목록 삭제</button>
+  </div>
+  <div id="msg" class="msg">장르를 누르거나 검색어를 입력해 보세요.</div>
+  <ul class="list" id="list"></ul>
+  <button class="more" id="more" hidden>더 보기</button>
+</main>
+
+<style>
+.player{position:fixed;left:0;right:0;bottom:0;background:#091128f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.pin{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
+.pin .art{width:48px;height:48px}
+.ctl{display:flex;gap:6px}
+.ctl button{background:var(--panel);width:44px;padding:0;font-size:18px}
+.ctl #pp{background:var(--cyan);color:#062033;width:52px}
+.seek{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px;color:var(--sub)}
+.seek input{flex:1;accent-color:var(--cyan)}
+.credit{font-size:12px;color:var(--sub);margin-top:2px}
+.credit a{color:var(--cyan)}
+.toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:var(--hot);color:#2a1500;padding:8px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:340px;width:90%}
+dialog::backdrop{background:#0008}
+dialog input,dialog select{width:100%;background:#0a1430;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;font-size:16px}
+dialog .r{display:flex;gap:8px;justify-content:flex-end}
+dialog button{background:var(--line);padding:0 16px}
+dialog .ok{background:var(--cyan);color:#062033;font-weight:700}
+</style>
+<div class="player">
+  <div class="wrap">
+    <div class="pin">
+      <div class="art" id="pArt">♪</div>
+      <div>
+        <div class="t" id="pT">재생 중인 곡 없음</div>
+        <div class="a" id="pA">—</div>
+      </div>
+      <div class="ctl">
+        <button id="prev" aria-label="이전 곡">⏮</button>
+        <button id="pp" aria-label="재생/일시정지">▶</button>
+        <button id="next" aria-label="다음 곡">⏭</button>
+      </div>
+    </div>
+    <div class="seek"><span id="cur">0:00</span><input id="bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="재생 위치"><span id="dur">0:00</span></div>
+    <div class="credit" id="credit"></div>
+  </div>
+</div>
+<audio id="au" preload="none"></audio>
+<div class="toast" id="toast"></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <strong id="dlgTitle">플레이리스트에 추가</strong>
+    <select id="dlgSel"></select>
+    <input id="dlgNew" placeholder="또는 새 목록 이름 입력">
+    <div class="r"><button value="cancel" type="button" id="dlgCancel">취소</button><button class="ok" value="ok">추가</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const APP='dodreamai_music';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const GENRES=[
+ ['전체 인기','',''],['팝','Pop','pop'],['록','Rock','rock'],['일렉트로닉','Electronic','electronic'],
+ ['힙합','Hip-Hop/Rap','hiphop'],['로파이','Lo-Fi','lofi'],['재즈','Jazz','jazz'],['클래식','Classical','classical'],
+ ['앰비언트','Ambient','ambient'],['어쿠스틱','Acoustic','acoustic'],['R&B','R&B/Soul','rnb'],['블루스','Blues','blues'],
+ ['포크','Folk','folk'],['레게','Reggae','reggae'],['컨트리','Country','country'],['사운드트랙','Soundtrack','soundtrack']
+];
+
+let src=store.get('src','audius'), genre=0, page=0, results=[], view='res';
+let queue=[], qi=-1, curKey='';
+let pls=store.get('playlists',{'내 플레이리스트':[]}), plName=store.get('plName',Object.keys(pls)[0]);
+if(!pls[plName])plName=Object.keys(pls)[0]||'내 플레이리스트', pls[plName]=pls[plName]||[];
+let jkey=store.get('jamendoKey','');
+
+/* ---------- 음원 출처 ---------- */
+let audiusHost='https://api.audius.co';
+const A={
+ async search(q,g,offset){
+  const base=audiusHost+'/v1/tracks/';
+  const p=new URLSearchParams({app_name:APP,limit:'20',offset:String(offset)});
+  let url;
+  if(q){p.set('query',q);if(g)p.set('genre',g);url=base+'search?'+p}
+  else{if(g)p.set('genre',g);p.set('time','month');url=base+'trending?'+p}
+  const r=await fetch(url);if(!r.ok)throw new Error('Audius 응답 오류 '+r.status);
+  const j=await r.json();
+  return (j.data||[]).filter(t=>t.is_streamable!==false).map(t=>({
+   src:'audius',id:String(t.id),title:t.title,artist:t.user?.name||'',
+   art:t.artwork?.['150x150']||t.artwork?.['480x480']||'',dur:t.duration,
+   link:t.permalink?'https://audius.co'+t.permalink:'https://audius.co'}));
+ },
+ stream:t=>audiusHost+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP
+};
+const J={
+ async search(q,tag,offset){
+  if(!jkey)throw new Error('KEY');
+  const p=new URLSearchParams({client_id:jkey,format:'json',limit:'20',offset:String(offset),audioformat:'mp32',order:'popularity_month',imagesize:'100'});
+  if(q)p.set('search',q);if(tag)p.set('tags',tag);
+  const r=await fetch('https://api.jamendo.com/v3.0/tracks/?'+p);
+  const j=await r.json();
+  if(j.headers&&j.headers.status!=='success')throw new Error('Jamendo: '+(j.headers.error_message||'오류'));
+  return (j.results||[]).map(t=>({src:'jamendo',id:String(t.id),title:t.name,artist:t.artist_name,
+   art:t.image||t.album_image||'',dur:t.duration,audio:t.audio,link:t.shareurl||'https://www.jamendo.com'}));
+ },
+ stream:t=>t.audio
+};
+const API={audius:A,jamendo:J};
+
+/* ---------- 화면 ---------- */
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),1600)}
+function setSrc(s){
+ src=s;store.set('src',s);
+ $('srcAudius').classList.toggle('on',s==='audius');$('srcJamendo').classList.toggle('on',s==='jamendo');
+ $('keybox').classList.toggle('show',s==='jamendo'&&!jkey);
+ if(s==='jamendo'&&jkey)$('keybox').classList.remove('show');
+}
+function chips(){
+ $('chips').innerHTML=GENRES.map((g,i)=>`<button data-i="${i}" class="${i===genre?'on':''}">${esc(g[0])}</button>`).join('');
+}
+const key=t=>t.src+':'+t.id;
+function rowHtml(t,i,inPl){
+ const art=t.art?`style="background-image:url('${esc(t.art)}')"`:'';
+ return `<li class="row ${key(t)===curKey?'now':''}" data-i="${i}">
+  <div class="art" ${art}>${t.art?'':'♪'}</div>
+  <div><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)} · ${fmt(t.dur)} · ${t.src==='audius'?'Audius':'Jamendo'}</div></div>
+  <div class="acts"><button class="play" data-act="play" aria-label="재생">▶</button>
+  ${inPl?`<button data-act="up" aria-label="위로">↑</button><button data-act="rm" aria-label="삭제">✕</button>`:`<button data-act="add" aria-label="플레이리스트에 추가">＋</button>`}</div></li>`;
+}
+function render(){
+ const inPl=view==='pl';
+ $('tabRes').classList.toggle('on',!inPl);$('tabPl').classList.toggle('on',inPl);
+ $('plbar').classList.toggle('show',inPl);
+ const items=inPl?pls[plName]:results;
+ if(inPl){$('plSel').innerHTML=Object.keys(pls).map(n=>`<option ${n===plName?'selected':''}>${esc(n)}</option>`).join('')}
+ $('list').innerHTML=items.map((t,i)=>rowHtml(t,i,inPl)).join('');
+ $('more').hidden=inPl||results.length===0||results.length%20!==0;
+ if(inPl)$('msg').textContent=items.length?`${items.length}곡`:'아직 담은 곡이 없습니다. 검색 결과에서 ＋ 를 눌러 담아 보세요.';
+}
+async function load(append){
+ view='res';
+ if(!append){page=0;results=[]}
+ const q=$('q').value.trim(), g=GENRES[genre];
+ $('msg').textContent='불러오는 중…';render();
+ try{
+  const got=await API[src].search(q,src==='audius'?g[1]:g[2],page*20);
+  results=results.concat(got);page++;
+  $('msg').textContent=results.length?`${g[0]}${q?' · “'+q+'”':''} — ${results.length}곡`:'검색 결과가 없습니다. 다른 장르나 검색어로 해 보세요.';
+ }catch(e){
+  $('msg').textContent=e.message==='KEY'?'Jamendo는 위에 Client ID를 먼저 저장해 주세요.':
+   '음악을 불러오지 못했습니다. ('+e.message+') 잠시 후 다시 시도하거나 다른 출처를 선택해 주세요.';
+  if(e.message==='KEY')$('keybox').classList.add('show');
+ }
+ render();
+}
+
+/* ---------- 재생 ---------- */
+const au=$('au');
+function playAt(list,i){
+ queue=list.slice();qi=i;const t=queue[qi];if(!t)return;
+ curKey=key(t);au.src=API[t.src].stream(t);
+ au.play().catch(()=>toast('재생 버튼을 한 번 더 눌러 주세요'));
+ $('pT').textContent=t.title;$('pA').textContent=t.artist;
+ $('pArt').style.backgroundImage=t.art?`url('${t.art.replace(/'/g,'%27')}')`:'';$('pArt').textContent=t.art?'':'♪';
+ $('credit').innerHTML=`음원: <a href="${esc(t.link)}" target="_blank" rel="noopener">${t.src==='audius'?'Audius':'Jamendo'}에서 ${esc(t.artist)} 보기</a>`;
+ render();
+}
+function step(d){if(!queue.length)return;const n=qi+d;if(n<0||n>=queue.length){toast(d>0?'마지막 곡입니다':'첫 곡입니다');return}playAt(queue,n)}
+au.addEventListener('play',()=>$('pp').textContent='⏸');
+au.addEventListener('pause',()=>$('pp').textContent='▶');
+au.addEventListener('ended',()=>step(1));
+au.addEventListener('error',()=>{if(au.src){toast('이 곡은 재생할 수 없어 다음 곡으로 넘어갑니다');setTimeout(()=>step(1),800)}});
+au.addEventListener('timeupdate',()=>{$('cur').textContent=fmt(au.currentTime);if(au.duration){$('dur').textContent=fmt(au.duration);$('bar').value=au.currentTime/au.duration*100}});
+$('bar').addEventListener('input',e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration});
+$('pp').onclick=()=>{if(!au.src){const l=view==='pl'?pls[plName]:results;if(l.length)playAt(l,0);return}au.paused?au.play():au.pause()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+
+/* ---------- 플레이리스트 ---------- */
+const save=()=>{store.set('playlists',pls);store.set('plName',plName)};
+let pending=null;
+function openAdd(t){
+ pending=t;$('dlgSel').innerHTML=Object.keys(pls).map(n=>`<option ${n===plName?'selected':''}>${esc(n)}</option>`).join('');
+ $('dlgNew').value='';$('dlgTitle').textContent='“'+t.title+'” 담기';$('dlg').showModal();
+}
+$('dlgCancel').onclick=()=>$('dlg').close('cancel');
+$('dlg').addEventListener('close',()=>{
+ if($('dlg').returnValue!=='ok'||!pending)return;
+ const name=$('dlgNew').value.trim()||$('dlgSel').value;
+ pls[name]=pls[name]||[];
+ if(pls[name].some(x=>key(x)===key(pending)))toast('이미 담긴 곡입니다');
+ else{const {audio,...rest}=pending;pls[name].push(pending.src==='jamendo'?pending:rest);plName=name;save();toast('“'+name+'”에 담았습니다')}
+ pending=null;render();
+});
+$('plSel').onchange=e=>{plName=e.target.value;save();render()};
+$('plNew').onclick=()=>{pending=null;$('dlgSel').innerHTML='';$('dlgNew').value='';$('dlgTitle').textContent='새 플레이리스트 이름';$('dlg').showModal();
+ $('dlg').addEventListener('close',function h(){$('dlg').removeEventListener('close',h);const n=$('dlgNew').value.trim();if($('dlg').returnValue==='ok'&&n&&!pls[n]){pls[n]=[];plName=n;save();render()}},{once:true})};
+$('plDel').onclick=()=>{
+ if(Object.keys(pls).length<=1){pls[plName]=[];toast('목록을 비웠습니다')}
+ else{if($('plDel').dataset.c!=='1'){$('plDel').dataset.c='1';$('plDel').textContent='한 번 더 누르면 삭제';setTimeout(()=>{$('plDel').dataset.c='';$('plDel').textContent='목록 삭제'},2500);return}
+  delete pls[plName];plName=Object.keys(pls)[0];toast('삭제했습니다')}
+ $('plDel').dataset.c='';$('plDel').textContent='목록 삭제';save();render();
+};
+$('plPlay').onclick=()=>{if(pls[plName].length)playAt(pls[plName],0)};
+
+/* ---------- 이벤트 ---------- */
+$('list').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const i=+b.closest('.row').dataset.i, inPl=view==='pl', list=inPl?pls[plName]:results;
+ const act=b.dataset.act;
+ if(act==='play')playAt(list,i);
+ if(act==='add')openAdd(list[i]);
+ if(act==='rm'){list.splice(i,1);save();render()}
+ if(act==='up'&&i>0){[list[i-1],list[i]]=[list[i],list[i-1]];save();render()}
+});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;genre=+b.dataset.i;chips();load()});
+$('form').addEventListener('submit',e=>{e.preventDefault();load()});
+$('more').onclick=()=>load(true);
+$('tabRes').onclick=()=>{view='res';$('msg').textContent=results.length?results.length+'곡':'장르를 누르거나 검색어를 입력해 보세요.';render()};
+$('tabPl').onclick=()=>{view='pl';render()};
+$('srcAudius').onclick=()=>{setSrc('audius');load()};
+$('srcJamendo').onclick=()=>{setSrc('jamendo');if(jkey)load();else $('msg').textContent='Jamendo Client ID를 위에 저장하면 검색할 수 있습니다.'};
+$('keySave').onclick=()=>{const v=$('keyIn').value.trim();if(!v)return;jkey=v;store.set('jamendoKey',v);setSrc('jamendo');toast('저장했습니다');load()};
+
+chips();setSrc(src);render();
+if(src==='audius'||jkey)load();
+}
+</script>
+</body>
+</html>
